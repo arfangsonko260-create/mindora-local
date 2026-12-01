@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mindora</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#accueil">Mindora</a>
+    <a class="iconbtn" id="settings-link" href="#reglages" aria-label="Réglages"></a>
+  </header>
+  <div id="banner" role="status" hidden></div>
+  <main id="view" tabindex="-1"><p class="muted">Chargement…</p></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Navigation principale"></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="pad">Mindora a besoin de JavaScript pour fonctionner.</p></noscript>
+<script src="logic.js"></script>
+<script src="store.js"></script>
+<script src="sample.js"></script>
+<script src="ui.js"></script>
+<script src="views-study.js"></script>
+<script src="views-more.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

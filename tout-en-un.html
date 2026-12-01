@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mindora</title>
+<style>
+/* Mindora : mise en page pensée d'abord pour le téléphone (un seul écran à la fois, barre d'onglets en bas).
+   Toutes les couleurs sont des variables : clair et sombre se règlent ici, au même endroit. */
+:root {
+  --bg: #F3F6F4; --surface: #FFFFFF; --surface-2: #E8EFEB; --fg: #14211B; --muted: #53655B;
+  --line: #D5DFD8; --neutral: #B7C5BC;
+  --accent: #0B7A5C; --accent-ink: #FFFFFF; --accent-soft: #D6EFE6; --bar: #3E9C80;
+  --gold-fill: #E0A526;
+  --good: #17803D; --good-soft: #D9F0E1; --bad: #B3261E; --bad-soft: #F8DAD6; --warn: #8A5A00; --warn-bg: #FBEBC8;
+  --shadow: 0 1px 2px rgba(20, 33, 27, .06), 0 6px 16px rgba(20, 33, 27, .05);
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1411; --surface: #151E19; --surface-2: #1E2A24; --fg: #E6EEE9; --muted: #9BAEA4;
+    --line: #2A3832; --neutral: #3D4F46;
+    --accent: #46CFA2; --accent-ink: #05231A; --accent-soft: #12372D; --bar: #2E9E7C;
+    --gold-fill: #F0B740;
+    --good: #5ED08A; --good-soft: #143323; --bad: #FF8C82; --bad-soft: #401A17; --warn: #F0B740; --warn-bg: #3A2E0E;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1411; --surface: #151E19; --surface-2: #1E2A24; --fg: #E6EEE9; --muted: #9BAEA4;
+  --line: #2A3832; --neutral: #3D4F46;
+  --accent: #46CFA2; --accent-ink: #05231A; --accent-soft: #12372D; --bar: #2E9E7C;
+  --gold-fill: #F0B740;
+  --good: #5ED08A; --good-soft: #143323; --bad: #FF8C82; --bad-soft: #401A17; --warn: #F0B740; --warn-bg: #3A2E0E;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--font-body); }
+[hidden] { display: none !important; }
+img, svg { max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 800 1.65rem/1.15 var(--font-display); letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+h2 { font: 700 1.1rem/1.25 var(--font-display); }
+h3 { font: 700 1rem/1.3 var(--font-display); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.sr-only:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ----- Cadre de la page ----- */
+.app { max-width: 720px; margin: 0 auto; padding-block: 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; align-items: center; justify-content: space-between; padding-block: 10px; }
+.brand { font: 800 1.35rem/1 var(--font-display); letter-spacing: -.02em; color: var(--fg); text-decoration: none; }
+.iconbtn { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; color: var(--muted); }
+.iconbtn:hover { background: var(--surface-2); }
+#view { padding-block: 8px calc(96px + env(safe-area-inset-bottom, 0px)); min-width: 0; }
+#banner { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+.tab { flex: 1 1 0; max-width: 132px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: 12px; color: var(--muted); text-decoration: none; font-size: .75rem; font-weight: 600; }
+.tab.active { color: var(--accent); background: var(--accent-soft); font-weight: 800; }
+.toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 6; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px);
+  padding: 12px 16px; border-radius: 12px; background: var(--fg); color: var(--bg); font-weight: 600; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+
+/* ----- Blocs de mise en page ----- */
+.stack { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.stack.tight { gap: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.row.between { justify-content: space-between; }
+.row-form { display: flex; gap: 10px; }
+.row-form input { flex: 1; min-width: 0; }
+.row-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.grow { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+.pad { padding: 16px; }
+.pad-top { padding-top: 12px; }
+.muted { color: var(--muted); }
+.hint { color: var(--muted); font-size: .85rem; }
+.num { font-family: var(--font-display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sub { display: block; margin-top: 2px; font-size: .9rem; color: var(--muted); }
+.backlink { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--muted); font-weight: 600; text-decoration: none; align-self: flex-start; }
+.textlink { font-weight: 600; }
+.status { font-weight: 600; }
+.status.ok { color: var(--good); }
+.status.warn { color: var(--warn); }
+
+/* ----- Cartes, listes, pastilles ----- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); min-width: 0; }
+.card.hero { background: var(--accent-soft); border-color: transparent; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px 18px; box-shadow: none; }
+.card.hero .btn { margin-top: 10px; }
+.card.empty { text-align: center; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.listitem { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--fg); text-decoration: none; }
+.listitem:last-child { border-bottom: 0; }
+a.listitem:hover { background: var(--surface-2); }
+.listitem > .icon { color: var(--muted); flex-shrink: 0; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: .78rem; font-weight: 700; }
+.pill.ok { background: var(--good-soft); color: var(--good); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.tile .num { display: block; font-size: 1.4rem; line-height: 1.2; }
+.tile .label { display: block; margin-top: 2px; font-size: .82rem; color: var(--muted); }
+.meter { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s; }
+
+/* ----- Boutons et formulaires ----- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg);
+  font: 700 1rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; text-align: center; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.btn.danger { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+.btn.small { min-height: 38px; padding: 0 12px; font-size: .9rem; }
+.btn.big { width: 100%; min-height: 58px; font-size: 1.1rem; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field .label { font-size: .9rem; font-weight: 700; }
+input, textarea, select { width: 100%; max-width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font: 1rem/1.4 var(--font-body); }
+input[type="range"] { padding: 0; accent-color: var(--accent); }
+textarea { resize: vertical; min-height: 64px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+details > summary { cursor: pointer; font-weight: 700; min-height: 28px; }
+details[open] > summary { margin-bottom: 4px; }
+label.btn { cursor: pointer; }
+
+/* ----- Révision ----- */
+.flash { padding: 22px 18px; min-height: 190px; display: flex; flex-direction: column; gap: 10px; }
+.qtext { font: 700 1.45rem/1.3 var(--font-display); overflow-wrap: anywhere; }
+.answer { margin-top: 6px; padding-top: 16px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 6px; }
+.atext { font: 700 1.3rem/1.3 var(--font-display); color: var(--accent); overflow-wrap: anywhere; }
+.grades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.grade { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 66px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; }
+.grade:hover { background: var(--surface-2); }
+.grade strong { font-size: .92rem; }
+.grade span { font-size: .78rem; color: var(--muted); }
+.grade.again strong { color: var(--bad); }
+.grade.hard strong { color: var(--warn); }
+.grade.good strong { color: var(--accent); }
+.grade.easy strong { color: var(--good); }
+@media (max-width: 380px) { .grades { grid-template-columns: repeat(2, 1fr); } }
+
+/* ----- Quiz ----- */
+.option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font: 600 1rem/1.35 var(--font-body); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.option:hover:not(:disabled) { background: var(--surface-2); }
+.option:disabled { opacity: 1; color: var(--fg); cursor: default; }
+.option .mark { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 50%; }
+.option.correct { border-color: var(--good); background: var(--good-soft); }
+.option.correct .mark { border-color: var(--good); color: var(--good); }
+.option.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.option.wrong .mark { border-color: var(--bad); color: var(--bad); }
+.feedback { font-weight: 700; }
+.feedback:empty { display: none; }
+.feedback.good { color: var(--good); }
+.feedback.bad { color: var(--bad); }
+
+/* ----- Cours et résumé ----- */
+.sumlist { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; line-height: 1.55; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 4px 12px; border-radius: 999px; background: var(--surface-2); font-weight: 600; font-size: .92rem; }
+.chip small { color: var(--muted); font-weight: 500; }
+
+/* ----- Progression ----- */
+.chart { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .goal { stroke: var(--gold-fill); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.chart .bar { fill: var(--bar); }
+.chart .bar.today { fill: var(--accent); }
+.chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .val { fill: var(--fg); font-weight: 700; }
+.chart .tick.now { fill: var(--fg); font-weight: 800; }
+.stackbar { display: flex; gap: 2px; height: 16px; border-radius: 999px; overflow: hidden; background: var(--surface-2); }
+.seg { flex: 1 1 0; min-width: 6px; }
+.seg.nouvelles, .dot.nouvelles { background: var(--neutral); }
+.seg.apprentissage, .dot.apprentissage { background: var(--gold-fill); }
+.seg.acquises, .dot.acquises { background: var(--accent); }
+.legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.legend li { display: flex; align-items: center; gap: 10px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: 0 0 12px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="#accueil">Mindora</a>
+    <a class="iconbtn" id="settings-link" href="#reglages" aria-label="Réglages"></a>
+  </header>
+  <div id="banner" role="status" hidden></div>
+  <main id="view" tabindex="-1"><p class="muted">Chargement…</p></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Navigation principale"></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="pad">Mindora a besoin de JavaScript pour fonctionner.</p></noscript>
+<script>
+/* Mindora : logique pure (sans écran).
+   Dates, répétition espacée SM-2, file de révision, quiz, résumé par extraction,
+   import de fiches et statistiques. Ce fichier peut aussi être testé avec Node. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else (root.M = root.M || {}).logic = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------- Dates : on travaille avec le jour local, au format AAAA-MM-JJ ----------
+  const pad = (n) => String(n).padStart(2, '0');
+  const dayStr = (d) => { d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const parseDay = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return dayStr(d); };
+  const diffDays = (a, b) => Math.round((parseDay(a) - parseDay(b)) / 86400000);
+
+  // ---------- Répétition espacée : algorithme SM-2 ----------
+  const MATURE_DAYS = 21; // une fiche est « acquise » quand son intervalle atteint 21 jours
+  const GRADES = [
+    { key: 'again', label: 'À revoir', q: 1 },
+    { key: 'hard', label: 'Difficile', q: 3 },
+    { key: 'good', label: 'Bien', q: 4 },
+    { key: 'easy', label: 'Facile', q: 5 },
+  ];
+
+  /* q = note de 0 à 5. Sous 3 : la fiche repart de zéro et revient demain.
+     À partir de 3 : 1 jour, puis 6 jours, puis intervalle × facilité. */
+  function schedule(card, q, today) {
+    let reps = card.reps || 0, interval = card.interval || 0, ease = card.ease || 2.5, lapses = card.lapses || 0;
+    if (q < 3) {
+      reps = 0; interval = 1; lapses += 1;
+    } else {
+      interval = reps === 0 ? 1 : reps === 1 ? 6 : Math.max(1, Math.round(interval * ease));
+      reps += 1;
+      ease = Math.max(1.3, ease + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+    }
+    return { reps, interval, ease: Math.round(ease * 100) / 100, lapses, due: addDays(today, interval) };
+  }
+
+  function fmtInterval(days) {
+    if (days <= 0) return 'maintenant';
+    if (days === 1) return 'demain';
+    if (days < 30) return days + ' j';
+    if (days < 365) return Math.round(days / 30) + ' mois';
+    const y = Math.round((days / 365) * 10) / 10;
+    return String(y).replace('.', ',') + (y >= 2 ? ' ans' : ' an');
+  }
+
+  // ---------- File de révision ----------
+  const dueCards = (cards, today) => cards.filter((c) => c.due && c.due <= today);
+  const newCards = (cards) => cards.filter((c) => !c.due);
+
+  /* pool = fiches à étudier, all = toutes les fiches (la limite de nouvelles fiches est globale). */
+  function buildQueue(pool, all, today, newPerDay) {
+    const due = dueCards(pool, today).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+    const introduced = all.filter((c) => c.introduced === today).length;
+    const room = Math.max(0, newPerDay - introduced);
+    const fresh = newCards(pool).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).slice(0, room);
+    return due.concat(fresh);
+  }
+
+  function maturity(cards) {
+    let nouvelles = 0, apprentissage = 0, acquises = 0;
+    for (const c of cards) {
+      if (!c.due) nouvelles++;
+      else if ((c.interval || 0) >= MATURE_DAYS) acquises++;
+      else apprentissage++;
+    }
+    return { nouvelles, apprentissage, acquises };
+  }
+
+  // ---------- Quiz à choix multiples, fabriqué à partir des fiches ----------
+  function shuffle(arr, rng) {
+    rng = rng || Math.random;
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const norm = (s) => String(s).trim().toLowerCase();
+  const distinctBacks = (cards) => new Set(cards.map((c) => norm(c.back))).size;
+  const canQuiz = (cards) => distinctBacks(cards) >= 4;
+
+  function makeQuiz(cards, n, rng) {
+    const pool = shuffle(cards, rng).slice(0, n);
+    const backs = [...new Map(cards.map((c) => [norm(c.back), c.back])).values()];
+    return pool.map((c) => {
+      const wrong = shuffle(backs.filter((b) => norm(b) !== norm(c.back)), rng).slice(0, 3);
+      const options = shuffle([c.back, ...wrong], rng);
+      return { cardId: c.id, question: c.front, options, answer: options.indexOf(c.back) };
+    });
+  }
+
+  // ---------- Import de fiches : une fiche par ligne « question :: réponse » ----------
+  function parseCards(text) {
+    const cards = [];
+    let skipped = 0;
+    for (const raw of String(text).replace(/\r/g, '').split('\n')) {
+      const line = raw.trim();
+      if (!line) continue;
+      let front = '', back = '';
+      for (const sep of ['::', '\t', ';']) {
+        const i = line.indexOf(sep);
+        if (i > 0) { front = line.slice(0, i).trim(); back = line.slice(i + sep.length).trim(); break; }
+      }
+      if (front && back) cards.push({ front, back }); else skipped++;
+    }
+    return { cards, skipped };
+  }
+
+  // ---------- Résumé par extraction (ce n'est pas de l'IA) ----------
+  // Principe : on compte les mots importants du texte, puis on garde les phrases qui en contiennent le plus.
+  const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const STOP = new Set(strip(('a ai as au aux avec avoir ce ces cet cette ceci cela ça celui celle ceux celles chaque comme comment dans de des du donc dont ' +
+    'elle elles en encore entre est et étaient était étant été être eu eux fait faire fois il ils je la le les leur leurs lui ma mais me même mes moi mon ne ni nos notre nous ' +
+    'on ont ou où par parce pas peu peut plus pour pourquoi quand que quel quelle quelles quels qui sa sans se ses si sont sous sur ta te tes toi ton tous tout toute toutes très tu ' +
+    'un une vos votre vous y aussi ainsi alors après avant bien cependant déjà puis selon sera seront soit tandis suis es sommes êtes avons avez ici là c d j l m n s t qu lors lorsque ' +
+    'vers chez depuis pendant afin car or sinon dès peuvent faut doit doivent permet permettent ensuite quelques autres autre autres plusieurs notamment').toLowerCase()).split(' '));
+  const words = (text) => text.toLowerCase().match(/[a-zà-öø-ÿœæ0-9]+/g) || [];
+  const stem = (w) => (w.length > 4 ? w.replace(/(s|x)$/, '') : w);
+  const isContent = (n) => n.length >= 3 && !STOP.has(n) && !/^\d+$/.test(n);
+
+  function sentences(text) {
+    const out = [];
+    for (const line of String(text).replace(/\r/g, '').split(/\n+/)) {
+      const prot = line.trim()
+        .replace(/\b(M|Mme|Mlle|Dr|Pr|St|Ste|cf|env|vs|art|fig)\./g, '$1\u0001')   // abréviations
+        .replace(/(\d)\.(\d)/g, '$1\u0001$2');                                      // nombres décimaux
+      if (!prot) continue;
+      for (const part of prot.match(/[^.!?…]+[.!?…]*\s*/g) || []) {
+        const s = part.replace(/\u0001/g, '.').trim();
+        if (s) out.push(s);
+      }
+    }
+    return out;
+  }
+
+  function summarize(text, count) {
+    const sents = sentences(text).filter((s) => words(s).filter((w) => isContent(strip(w))).length >= 3);
+    const freq = new Map(), forms = new Map();
+    for (const w of words(text)) {
+      const n = strip(w);
+      if (!isContent(n)) continue;
+      const k = stem(n);
+      freq.set(k, (freq.get(k) || 0) + 1);
+      const f = forms.get(k) || new Map();
+      f.set(w, (f.get(w) || 0) + 1);
+      forms.set(k, f);
+    }
+    let max = 1;
+    for (const v of freq.values()) if (v > max) max = v;
+    const scored = sents.map((s, i) => {
+      const ks = words(s).map(strip).filter(isContent).map(stem);
+      const sum = ks.reduce((a, k) => a + (freq.get(k) || 0) / max, 0);
+      let score = sum / Math.pow(ks.length || 1, 0.75);
+      if (i === 0) score *= 1.15;              // la première phrase pose souvent le sujet
+      if (ks.length > 40) score *= 0.7;        // on évite les phrases interminables
+      return { i, s, score };
+    });
+    const n = Math.max(1, Math.min(count || 3, scored.length));
+    const summary = scored.slice().sort((a, b) => b.score - a.score).slice(0, n).sort((a, b) => a.i - b.i).map((x) => x.s);
+    const keywords = [...freq.entries()]
+      .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+      .slice(0, 8)
+      .map(([k, c]) => ({ word: [...forms.get(k).entries()].sort((a, b) => b[1] - a[1])[0][0], count: c }));
+    return { summary, keywords, sentenceCount: sents.length };
+  }
+
+  const wordCount = (text) => (String(text).match(/\S+/g) || []).length;
+
+  // ---------- Statistiques ----------
+  function streak(daySet, today) {
+    let d = daySet.has(today) ? today : addDays(today, -1), n = 0;
+    while (daySet.has(d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  const lastDays = (n, today) => Array.from({ length: n }, (_, i) => addDays(today, i - (n - 1)));
+  function countBy(items, key) {
+    const m = new Map();
+    for (const it of items) m.set(it[key], (m.get(it[key]) || 0) + 1);
+    return m;
+  }
+  function niceMax(v) {
+    for (const s of [5, 10, 20, 30, 50, 100, 200, 500, 1000, 2000, 5000]) if (v <= s) return s;
+    return Math.ceil(v / 1000) * 1000;
+  }
+
+  return {
+    dayStr, parseDay, addDays, diffDays, MATURE_DAYS, GRADES, schedule, fmtInterval,
+    dueCards, newCards, buildQueue, maturity, shuffle, canQuiz, makeQuiz, parseCards,
+    sentences, summarize, wordCount, streak, lastDays, countBy, niceMax,
+  };
+});
+
+/* Mindora : stockage.
+   - Les données (paquets, fiches, cours, historique) sont dans IndexedDB, la base de données du navigateur.
+   - Les préférences (objectif du jour, thème…) sont dans localStorage.
+   - Si le navigateur refuse le stockage, l'appli continue en mémoire et prévient l'utilisateur.
+   L'appli lit toujours la copie en mémoire (M.store.state) ; chaque modification est écrite dans IndexedDB. */
+(function (M) {
+  'use strict';
+
+  const DB_NAME = 'mindora-local', DB_VERSION = 1;
+  const STORES = ['decks', 'cards', 'notes', 'reviews', 'quizzes'];
+  const state = { decks: [], cards: [], notes: [], reviews: [], quizzes: [] };
+  const meta = {};
+  let db = null, mode = 'memory', problem = '', onProblem = () => {};
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const wrap = (req) => new Promise((ok, ko) => { req.onsuccess = () => ok(req.result); req.onerror = () => ko(req.error); });
+
+  function open() {
+    return new Promise((ok, ko) => {
+      if (typeof indexedDB === 'undefined') return ko(new Error('IndexedDB indisponible'));
+      let req;
+      try { req = indexedDB.open(DB_NAME, DB_VERSION); } catch (e) { return ko(e); }
+      req.onupgradeneeded = () => {
+        for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: 'id' });
+        if (!req.result.objectStoreNames.contains('meta')) req.result.createObjectStore('meta', { keyPath: 'key' });
+      };
+      req.onsuccess = () => ok(req.result);
+      req.onerror = () => ko(req.error);
+      req.onblocked = () => ko(new Error('Base de données bloquée'));
+    });
+  }
+
+  async function init() {
+    try {
+      db = await Promise.race([open(), new Promise((_, ko) => setTimeout(() => ko(new Error('délai dépassé')), 3000))]);
+      for (const s of STORES) state[s] = await wrap(db.transaction(s).objectStore(s).getAll());
+      for (const row of await wrap(db.transaction('meta').objectStore('meta').getAll())) meta[row.key] = row.value;
+      mode = 'indexeddb';
+    } catch (e) { fallback(); }
+    return mode;
+  }
+
+  function fallback() {
+    db = null; mode = 'memory';
+    problem = 'Ce navigateur ne permet pas la sauvegarde automatique : tes données seront perdues à la fermeture. Exporte une sauvegarde dans Réglages.';
+    onProblem(problem);
+  }
+
+  function write(store, fn) {
+    if (!db) return;
+    try {
+      const tx = db.transaction(store, 'readwrite');
+      tx.onabort = fallback;
+      fn(tx.objectStore(store));
+    } catch (e) { fallback(); }
+  }
+
+  function put(store, obj) {
+    if (!obj.id) obj.id = uid();
+    const arr = state[store], i = arr.findIndex((o) => o.id === obj.id);
+    if (i >= 0) arr[i] = obj; else arr.push(obj);
+    write(store, (os) => os.put(obj));
+    return obj;
+  }
+
+  function remove(store, id) {
+    const i = state[store].findIndex((o) => o.id === id);
+    if (i >= 0) state[store].splice(i, 1);
+    write(store, (os) => os.delete(id));
+  }
+
+  function removeDeck(id) {
+    for (const c of state.cards.filter((c) => c.deckId === id)) remove('cards', c.id);
+    remove('decks', id);
+  }
+
+  function setMeta(key, value) { meta[key] = value; write('meta', (os) => os.put({ key, value })); }
+
+  /* Remplace tout le contenu d'un seul coup. C'est une seule transaction IndexedDB : tout ou rien,
+     donc jamais de sauvegarde à moitié restaurée si l'appli se ferme au mauvais moment.
+     Le repère « seeded » évite que les exemples reviennent après un effacement. */
+  function replaceAll(data) {
+    for (const s of STORES) state[s] = data && Array.isArray(data[s]) ? data[s].slice() : [];
+    for (const k of Object.keys(meta)) delete meta[k];
+    meta.seeded = true;
+    if (!db) return;
+    try {
+      const names = [...STORES, 'meta'];
+      const tx = db.transaction(names, 'readwrite');
+      tx.onabort = fallback;
+      for (const s of names) tx.objectStore(s).clear();
+      for (const s of STORES) for (const o of state[s]) tx.objectStore(s).put(o);
+      tx.objectStore('meta').put({ key: 'seeded', value: true });
+    } catch (e) { fallback(); }
+  }
+  const clearAll = () => replaceAll(null);
+
+  // ---------- Sauvegarde / restauration ----------
+  function exportData() {
+    const out = { app: 'mindora-local', version: 1, exportedAt: new Date().toISOString() };
+    for (const s of STORES) out[s] = state[s];
+    return out;
+  }
+
+  function checkImport(obj) {
+    if (!obj || obj.app !== 'mindora-local') throw new Error('Ce texte n’est pas une sauvegarde Mindora.');
+    for (const s of STORES) if (!Array.isArray(obj[s])) throw new Error('Sauvegarde incomplète : la partie « ' + s + ' » manque.');
+    const str = (v) => typeof v === 'string';
+    const rules = {
+      decks: (o) => str(o.name), cards: (o) => str(o.front) && str(o.back) && str(o.deckId),
+      notes: (o) => str(o.title) && str(o.text), reviews: (o) => str(o.day) && str(o.cardId), quizzes: (o) => str(o.day),
+    };
+    for (const s of STORES) for (const o of obj[s]) if (!o || !str(o.id) || !rules[s](o)) throw new Error('Sauvegarde abîmée dans la partie « ' + s + ' ».');
+  }
+
+  function importData(obj) {
+    checkImport(obj);
+    replaceAll(obj);
+  }
+
+  // ---------- Préférences (localStorage) ----------
+  const PREF_KEY = 'mindora.prefs', DEFAULTS = { goal: 20, newPerDay: 10, theme: 'auto' };
+  let prefs = { ...DEFAULTS };
+  const clamp = (v, lo, hi, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+  const clean = (p) => ({
+    goal: clamp(p.goal, 1, 500, DEFAULTS.goal),
+    newPerDay: clamp(p.newPerDay, 0, 200, DEFAULTS.newPerDay),
+    theme: ['auto', 'light', 'dark'].includes(p.theme) ? p.theme : 'auto',
+  });
+  function loadPrefs() {
+    try { prefs = clean({ ...DEFAULTS, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') }); } catch (e) { prefs = { ...DEFAULTS }; }
+  }
+  function savePrefs(p) {
+    prefs = clean({ ...prefs, ...p });
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) { /* tant pis : valable jusqu'à la fermeture */ }
+    return prefs;
+  }
+
+  M.store = {
+    state, meta, init, put, remove, removeDeck, setMeta, clearAll, exportData, importData,
+    prefs: () => prefs, loadPrefs, savePrefs, mode: () => mode, problem: () => problem,
+    onProblem: (f) => { onProblem = f; if (problem) f(problem); },
+  };
+})(window.M = window.M || {});
+
+/* Mindora : données d'exemple.
+   Elles sont ajoutées une seule fois, au premier lancement, et marquées « Exemple ».
+   On peut les supprimer comme n'importe quel paquet ou cours. */
+(function (M) {
+  'use strict';
+
+  const CARDS = [
+    ['Capitale du Sénégal ?', 'Dakar'],
+    ['Capitale du Mali ?', 'Bamako'],
+    ['Capitale du Burkina Faso ?', 'Ouagadougou'],
+    ['Capitale du Niger ?', 'Niamey'],
+    ['Capitale de la Guinée ?', 'Conakry'],
+    ['Capitale de la Gambie ?', 'Banjul'],
+    ['Capitale de la Mauritanie ?', 'Nouakchott'],
+    ['Capitale du Togo ?', 'Lomé'],
+    ['Capitale du Ghana ?', 'Accra'],
+    ['Capitale du Nigeria ?', 'Abuja', 'Lagos est la plus grande ville du pays.'],
+    ['Capitale de la Côte d’Ivoire ?', 'Yamoussoukro', 'Abidjan est la plus grande ville du pays.'],
+    ['Capitale du Bénin ?', 'Porto-Novo', 'Le gouvernement siège à Cotonou.'],
+    ['Capitale de la Sierra Leone ?', 'Freetown'],
+    ['Capitale du Liberia ?', 'Monrovia'],
+    ['Capitale de la Guinée-Bissau ?', 'Bissau'],
+    ['Capitale du Cap-Vert ?', 'Praia'],
+  ];
+
+  const NOTE = 'La répétition espacée est une méthode de révision qui consiste à revoir une information à des intervalles de plus en plus longs. ' +
+    'Elle s’appuie sur la courbe de l’oubli, décrite par le psychologue Hermann Ebbinghaus à la fin du XIXe siècle. ' +
+    'Sans révision, la mémoire d’une information s’affaiblit rapidement dans les jours qui suivent son apprentissage. ' +
+    'Chaque révision réussie ralentit cet oubli et permet d’attendre plus longtemps avant la révision suivante.\n\n' +
+    'Les applications de fiches utilisent des algorithmes comme SM-2 pour calculer la date de la prochaine révision. ' +
+    'Si la réponse est correcte, l’intervalle augmente ; si elle est fausse, la fiche revient dès le lendemain. ' +
+    'Il vaut mieux réviser un peu chaque jour que beaucoup la veille de l’examen. ' +
+    'Se tester activement, au lieu de relire, renforce aussi la mémorisation.';
+
+  function add() {
+    const S = M.store, now = Date.now();
+    const deck = S.put('decks', { name: 'Exemple : capitales d’Afrique de l’Ouest', createdAt: now, sample: true });
+    CARDS.forEach(([front, back, hint], i) => S.put('cards', {
+      deckId: deck.id, front, back, hint: hint || '', createdAt: now + i,
+      due: null, interval: 0, ease: 2.5, reps: 0, lapses: 0, lastReview: null, introduced: null,
+    }));
+    S.put('notes', { title: 'Exemple : la répétition espacée', text: NOTE, updatedAt: now, sample: true });
+    return deck;
+  }
+
+  function seedOnce() {
+    if (M.store.meta.seeded) return;
+    add();
+    M.store.setMeta('seeded', true);
+  }
+
+  M.sample = { add, seedOnce };
+})(window.M = window.M || {});
+
+/* Mindora : petits outils d'affichage (création d'éléments, icônes, messages, boutons de confirmation).
+   Tout le texte saisi par l'utilisateur est inséré comme du texte, jamais comme du HTML. */
+(function (M) {
+  'use strict';
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function append(el, kids) {
+    for (const k of kids.flat(Infinity)) {
+      if (k == null || k === false) continue;
+      el.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    }
+  }
+
+  // h('button', { class: 'btn', onclick: fn }, 'Texte') -> un élément HTML
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    const late = {};
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected') late[k] = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    append(el, kids);
+    Object.assign(el, late);   // value / disabled après les enfants (utile pour <select>)
+    return el;
+  }
+
+  function svg(tag, attrs, ...kids) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null && v !== false) el.setAttribute(k, v);
+    append(el, kids);
+    return el;
+  }
+
+  const ICONS = {
+    home: ['M3 11l9-8 9 8', 'M5 10v10h5v-6h4v6h5V10'],
+    layers: ['M12 3l9 5-9 5-9-5z', 'M3 13l9 5 9-5'],
+    book: ['M5 4h13a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2z', 'M9 8h6', 'M9 12h6'],
+    quiz: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1.1 1-1.1 1.7', 'M12 17.2h.01'],
+    chart: ['M5 20v-9', 'M12 20V4', 'M19 20v-6'],
+    sliders: ['M4 7h9', 'M17 7h3', 'M4 17h3', 'M11 17h9', 'M15 5v4', 'M9 15v4'],
+    back: ['M15 5l-7 7 7 7'],
+    check: ['M5 12.5l4.5 4.5L19 7.5'],
+    cross: ['M6 6l12 12', 'M18 6L6 18'],
+    chev: ['M9 5l7 7-7 7'],
+    plus: ['M12 5v14', 'M5 12h14'],
+  };
+  function icon(name, size) {
+    return svg('svg', {
+      viewBox: '0 0 24 24', width: size || 22, height: size || 22, fill: 'none', stroke: 'currentColor',
+      'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'icon',
+    }, ICONS[name].map((d) => svg('path', { d })));
+  }
+
+  // ---------- Message court en bas de l'écran ----------
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+  }
+
+  // Bouton en deux temps : un premier appui demande confirmation, le second exécute l'action.
+  function confirmButton(label, confirmLabel, onConfirm, cls) {
+    let armed = false, timer = 0;
+    const b = h('button', { type: 'button', class: 'btn ' + (cls || 'ghost') }, label);
+    function reset() { armed = false; b.textContent = label; b.classList.remove('danger'); }
+    b.addEventListener('click', () => {
+      if (!armed) { armed = true; b.textContent = confirmLabel; b.classList.add('danger'); timer = setTimeout(reset, 4000); return; }
+      clearTimeout(timer); reset(); onConfirm();
+    });
+    return b;
+  }
+
+  // ---------- Petits formats ----------
+  const plural = (n, one, many) => (n > 1 ? many : one);
+  const fr = (day, opts) => M.logic.parseDay(day).toLocaleDateString('fr-FR', opts);
+  const longDate = (day) => fr(day, { weekday: 'long', day: 'numeric', month: 'long' });
+  const shortDate = (day) => fr(day, { day: 'numeric', month: 'short' });
+  const pill = (text, kind) => h('span', { class: 'pill' + (kind ? ' ' + kind : '') }, text);
+  const field = (label, control, hint) => h('label', { class: 'field' }, h('span', { class: 'label' }, label), control, hint ? h('span', { class: 'hint' }, hint) : null);
+
+  function emptyState(title, text, action) {
+    return h('div', { class: 'card empty' }, h('h2', null, title), text ? h('p', { class: 'muted' }, text) : null, action || null);
+  }
+
+  // Barre de progression (la largeur est posée par le code, pas écrite dans le HTML)
+  function meter(value, max, label) {
+    const bar = h('i');
+    bar.style.width = Math.max(0, Math.min(100, (100 * value) / Math.max(1, max))) + '%';
+    return h('div', {
+      class: 'meter', role: 'progressbar', 'aria-label': label,
+      'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': Math.min(value, max),
+    }, bar);
+  }
+
+  const tile = (label, value) => h('div', { class: 'tile' }, h('span', { class: 'num' }, value), h('span', { class: 'label' }, label));
+
+  // ---------- Fichiers et presse-papiers ----------
+  function download(filename, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' }));
+    const a = h('a', { href: url, download: filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
+  }
+  function readFile(file) {
+    return new Promise((ok, ko) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result));
+      r.onerror = () => ko(r.error);
+      r.readAsText(file, 'UTF-8');
+    });
+  }
+
+  M.ui = { h, svg, icon, toast, confirmButton, plural, longDate, shortDate, pill, field, emptyState, meter, tile, download, copyText, readFile };
+})(window.M = window.M || {});
+
+/* Mindora : écrans d'étude. Accueil, paquets, fiches, séance de révision et quiz. */
+(function (M) {
+  'use strict';
+  const { h, icon, toast, confirmButton, plural, longDate, shortDate, pill, field, emptyState, meter, tile } = M.ui;
+  const L = M.logic, S = M.store;
+
+  const today = () => L.dayStr();
+  const cardsOf = (deckId) => S.state.cards.filter((c) => c.deckId === deckId);
+  const deckOf = (id) => S.state.decks.find((d) => d.id === id);
+  const deckName = (id) => (deckOf(id) || {}).name || 'Paquet supprimé';
+  const link = (href, cls, ...kids) => h('a', { href, class: cls }, ...kids);
+  const blankCard = (deckId, front, back, hint, createdAt) => ({
+    deckId, front, back, hint: hint || '', createdAt, due: null, interval: 0, ease: 2.5, reps: 0, lapses: 0, lastReview: null, introduced: null,
+  });
+  const notFound = () => emptyState('Introuvable', 'Ce paquet n’existe plus.', link('#paquets', 'btn primary', 'Voir mes paquets'));
+
+  function deckLine(d) {
+    const cs = cardsOf(d.id), due = L.dueCards(cs, today()).length;
+    return h('a', { class: 'listitem', href: '#paquet-' + d.id },
+      h('span', { class: 'grow' },
+        h('strong', null, d.name), d.sample ? ' ' : null, d.sample ? pill('Exemple') : null,
+        h('span', { class: 'sub' }, cs.length + ' ' + plural(cs.length, 'fiche', 'fiches') + (due ? ' · ' + due + ' à réviser' : ''))),
+      icon('chev', 18));
+  }
+
+  // ---------- Accueil ----------
+  function home() {
+    const t = today(), p = S.prefs(), cards = S.state.cards;
+    const queue = L.buildQueue(cards, cards, t, p.newPerDay);
+    const dueN = L.dueCards(cards, t).length, newN = queue.length - dueN;
+    const done = S.state.reviews.filter((r) => r.day === t).length;
+    const streak = L.streak(new Set(S.state.reviews.map((r) => r.day)), t);
+
+    const hero = h('section', { class: 'card hero' },
+      h('p', { class: 'eyebrow' }, longDate(t)),
+      h('h1', null, queue.length ? queue.length + ' ' + plural(queue.length, 'fiche', 'fiches') + ' à réviser' : 'Rien à réviser pour l’instant'),
+      h('p', { class: 'muted' }, queue.length
+        ? dueN + ' à revoir · ' + newN + ' ' + plural(newN, 'nouvelle', 'nouvelles')
+        : cards.length ? 'Reviens demain, ou ajoute de nouvelles fiches.' : 'Crée un paquet et ajoute tes premières fiches.'),
+      queue.length ? link('#reviser', 'btn primary', 'Commencer la séance') : link('#paquets', 'btn primary', cards.length ? 'Voir mes paquets' : 'Créer un paquet'));
+
+    const goal = h('section', { class: 'card stack tight' },
+      h('div', { class: 'row between' }, h('h2', null, 'Objectif du jour'), h('strong', { class: 'num' }, done + ' / ' + p.goal)),
+      meter(done, p.goal, 'Objectif du jour'),
+      h('p', { class: 'muted' }, streak ? 'Série en cours : ' + streak + ' ' + plural(streak, 'jour', 'jours') + ' de suite.' : 'Révise aujourd’hui pour démarrer une série.'));
+
+    const decks = h('section', { class: 'stack tight' },
+      h('div', { class: 'row between' }, h('h2', null, 'Mes paquets'), link('#paquets', 'textlink', 'Tout voir')),
+      S.state.decks.length
+        ? h('div', { class: 'list' }, S.state.decks.slice(0, 5).map(deckLine))
+        : emptyState('Aucun paquet', 'Un paquet regroupe des fiches sur un même sujet.', link('#paquets', 'btn primary', 'Créer un paquet')));
+
+    return h('div', { class: 'stack' }, hero, goal, decks);
+  }
+
+  // ---------- Liste des paquets ----------
+  function decks() {
+    const input = h('input', { id: 'deck-name', type: 'text', maxlength: 60, placeholder: 'Nom du paquet, par exemple : Histoire, chapitre 3', 'aria-label': 'Nom du nouveau paquet', autocomplete: 'off', required: true });
+    const form = h('form', {
+      class: 'row-form',
+      onsubmit: (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (!name) return;
+        const d = S.put('decks', { name, createdAt: Date.now() });
+        location.hash = '#paquet-' + d.id;
+      },
+    }, input, h('button', { class: 'btn primary', type: 'submit' }, 'Créer'));
+    return h('div', { class: 'stack' },
+      h('h1', null, 'Mes paquets'),
+      h('p', { class: 'muted' }, 'Un paquet regroupe des fiches sur un même sujet.'),
+      form,
+      S.state.decks.length ? h('div', { class: 'list' }, S.state.decks.map(deckLine)) : emptyState('Aucun paquet', 'Crée ton premier paquet avec le champ ci-dessus.'));
+  }
+
+  // ---------- Un paquet : fiches, ajout, import ----------
+  function deck(id) {
+    const d = deckOf(id);
+    if (!d) return notFound();
+    let editId = null;
+    const title = h('h1', null, d.name);
+    const statsEl = h('div', { class: 'tiles' });
+    const listEl = h('div', { class: 'list' });
+
+    const front = h('textarea', { id: 'card-front', rows: 2, placeholder: 'Question ou mot', 'aria-label': 'Recto de la fiche' });
+    const back = h('textarea', { id: 'card-back', rows: 2, placeholder: 'Réponse', 'aria-label': 'Verso de la fiche' });
+    const hint = h('input', { id: 'card-hint', type: 'text', placeholder: 'Complément affiché avec la réponse (facultatif)', 'aria-label': 'Complément', autocomplete: 'off' });
+    const submitBtn = h('button', { class: 'btn primary', type: 'submit' }, 'Ajouter la fiche');
+    const cancelBtn = h('button', { class: 'btn ghost', type: 'button', hidden: true, onclick: () => resetForm() }, 'Annuler');
+
+    function resetForm() {
+      editId = null;
+      front.value = back.value = hint.value = '';
+      submitBtn.textContent = 'Ajouter la fiche';
+      cancelBtn.hidden = true;
+    }
+    function edit(c) {
+      editId = c.id;
+      front.value = c.front; back.value = c.back; hint.value = c.hint || '';
+      submitBtn.textContent = 'Enregistrer';
+      cancelBtn.hidden = false;
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      front.focus();
+    }
+
+    const form = h('form', {
+      class: 'stack tight',
+      onsubmit: (e) => {
+        e.preventDefault();
+        const f = front.value.trim(), b = back.value.trim();
+        if (!f || !b) { toast('Remplis la question et la réponse.'); return; }
+        if (editId) {
+          const old = S.state.cards.find((c) => c.id === editId);
+          S.put('cards', { ...old, front: f, back: b, hint: hint.value.trim() });
+          toast('Fiche modifiée');
+        } else {
+          S.put('cards', blankCard(id, f, b, hint.value.trim(), Date.now()));
+          toast('Fiche ajoutée');
+        }
+        resetForm(); paint(); front.focus();
+      },
+    }, front, back, hint, h('div', { class: 'row' }, submitBtn, cancelBtn));
+
+    function cardRow(c) {
+      const t = today();
+      const status = !c.due ? pill('Nouvelle') : c.due <= t ? pill('À revoir', 'warn') : pill('Prochaine : ' + L.fmtInterval(L.diffDays(c.due, t)), 'ok');
+      return h('div', { class: 'listitem' },
+        h('div', { class: 'grow' },
+          h('strong', null, c.front), h('span', { class: 'sub' }, c.back),
+          c.hint ? h('span', { class: 'sub' }, 'Complément : ' + c.hint) : null,
+          h('span', { class: 'sub' }, status)),
+        h('div', { class: 'row-actions' },
+          h('button', { class: 'btn ghost small', type: 'button', onclick: () => edit(c) }, 'Modifier'),
+          confirmButton('Supprimer', 'Confirmer ?', () => { S.remove('cards', c.id); if (editId === c.id) resetForm(); paint(); toast('Fiche supprimée'); }, 'ghost small')));
+    }
+
+    function paint() {
+      const cs = cardsOf(id), m = L.maturity(cs);
+      statsEl.replaceChildren(tile('Fiches', cs.length), tile('À réviser', L.dueCards(cs, today()).length), tile('Nouvelles', m.nouvelles), tile('Acquises', m.acquises));
+      listEl.replaceChildren(...(cs.length ? cs.map(cardRow) : [h('p', { class: 'muted pad' }, 'Aucune fiche pour l’instant.')]));
+    }
+
+    const bulk = h('textarea', { id: 'bulk-text', rows: 6, placeholder: 'Capitale du Mali :: Bamako\nCapitale du Niger :: Niamey', 'aria-label': 'Fiches à importer, une par ligne' });
+    const bulkBtn = h('button', {
+      class: 'btn primary', type: 'button',
+      onclick: () => {
+        const r = L.parseCards(bulk.value);
+        if (!r.cards.length) { toast('Aucune fiche trouvée. Écris une fiche par ligne : question :: réponse'); return; }
+        const now = Date.now();
+        r.cards.forEach((c, i) => S.put('cards', blankCard(id, c.front, c.back, '', now + i)));
+        bulk.value = '';
+        paint();
+        toast(r.cards.length + ' ' + plural(r.cards.length, 'fiche ajoutée', 'fiches ajoutées') + (r.skipped ? ' · ' + r.skipped + ' ' + plural(r.skipped, 'ligne ignorée', 'lignes ignorées') : ''));
+      },
+    }, 'Ajouter ces fiches');
+
+    const nameInput = h('input', { id: 'deck-rename', type: 'text', maxlength: 60, value: d.name, 'aria-label': 'Nom du paquet' });
+    const options = h('details', { class: 'card' },
+      h('summary', null, 'Options du paquet'),
+      h('div', { class: 'stack tight pad-top' },
+        h('div', { class: 'row-form' }, nameInput, h('button', {
+          class: 'btn ghost', type: 'button',
+          onclick: () => { const n = nameInput.value.trim(); if (!n) return; S.put('decks', { ...deckOf(id), name: n }); title.textContent = n; toast('Nom modifié'); },
+        }, 'Renommer')),
+        confirmButton('Supprimer ce paquet et ses fiches', 'Confirmer la suppression', () => { S.removeDeck(id); toast('Paquet supprimé'); location.hash = '#paquets'; }, 'ghost')));
+
+    const root = h('div', { class: 'stack' },
+      link('#paquets', 'backlink', icon('back', 18), 'Paquets'),
+      h('div', { class: 'row between wrap' }, title, d.sample ? pill('Exemple') : null),
+      statsEl,
+      h('div', { class: 'row' }, link('#reviser-' + id, 'btn primary', 'Réviser ce paquet'), link('#quiz-' + id, 'btn', 'Faire un quiz')),
+      h('section', { class: 'card stack tight' }, h('h2', null, 'Nouvelle fiche'), form),
+      h('details', { class: 'card' }, h('summary', null, 'Importer plusieurs fiches'),
+        h('div', { class: 'stack tight pad-top' },
+          h('p', { class: 'muted' }, 'Une fiche par ligne, au format question :: réponse. Une tabulation ou un point-virgule fonctionne aussi.'),
+          bulk, bulkBtn)),
+      h('section', { class: 'stack tight' }, h('h2', null, 'Fiches'), listEl),
+      options);
+    paint();
+    return root;
+  }
+
+  // ---------- Séance de révision ----------
+  function review(deckId) {
+    if (deckId && !deckOf(deckId)) return notFound();
+    const t = today(), p = S.prefs();
+    const pool = deckId ? cardsOf(deckId) : S.state.cards;
+    const queue = L.buildQueue(pool, S.state.cards, t, p.newPerDay);
+    const total = queue.length, results = [];
+    let done = 0, shown = false;
+    const root = h('div', { class: 'stack' });
+    const backLink = link(deckId ? '#paquet-' + deckId : '#accueil', 'backlink', icon('back', 18), deckId ? 'Paquet' : 'Accueil');
+
+    function reveal() { shown = true; paint(); }
+
+    function grade(q) {
+      const card = queue.shift();
+      const next = { ...card, ...L.schedule(card, q, t), lastReview: Date.now(), introduced: card.introduced || t };
+      S.put('cards', next);
+      S.put('reviews', { ts: Date.now(), day: t, cardId: card.id, deckId: card.deckId, q });
+      results.push(q);
+      if (q < 3) queue.push(next); else done++;   // une fiche ratée revient plus tard dans la séance
+      shown = false;
+      paint();
+    }
+
+    function paint() {
+      root.replaceChildren(backLink);
+      if (!total) {
+        root.append(emptyState('Rien à réviser', 'Toutes les fiches sont à jour. Reviens demain ou ajoute des fiches.', link('#paquets', 'btn primary', 'Voir mes paquets')));
+        return;
+      }
+      if (!queue.length) {
+        const good = results.filter((q) => q >= 3).length;
+        root.append(h('section', { class: 'card hero' },
+          h('p', { class: 'eyebrow' }, 'Séance terminée'),
+          h('h1', null, total + ' ' + plural(total, 'fiche revue', 'fiches revues')),
+          h('p', { class: 'muted' }, good + ' sur ' + results.length + ' ' + plural(results.length, 'réponse réussie', 'réponses réussies') + '.'),
+          h('div', { class: 'row' }, link('#accueil', 'btn primary', 'Retour à l’accueil'), link('#progres', 'btn', 'Voir ma progression'))));
+        return;
+      }
+      const card = queue[0];
+      root.append(
+        h('div', { class: 'row between muted' }, h('span', null, done + ' / ' + total), h('span', null, queue.length + ' ' + plural(queue.length, 'restante', 'restantes'))),
+        meter(done, total, 'Avancement de la séance'),
+        h('div', { class: 'card flash' },
+          h('p', { class: 'eyebrow' }, deckName(card.deckId)),
+          h('p', { class: 'qtext' }, card.front),
+          shown ? h('div', { class: 'answer' }, h('p', { class: 'atext' }, card.back), card.hint ? h('p', { class: 'muted' }, card.hint) : null) : null));
+      if (!shown) {
+        root.append(h('button', { class: 'btn primary big', type: 'button', onclick: reveal }, 'Afficher la réponse'));
+      } else {
+        root.append(h('div', { class: 'grades' }, L.GRADES.map((g, i) =>
+          h('button', { class: 'grade ' + g.key, type: 'button', title: 'Touche ' + (i + 1), onclick: () => grade(g.q) },
+            h('strong', null, g.label),
+            h('span', null, g.q < 3 ? 'revient ici' : L.fmtInterval(L.schedule(card, g.q, t).interval))))));
+      }
+    }
+
+    // Clavier (ordinateur) : espace ou entrée pour la réponse, 1 à 4 pour noter
+    function onKey(e) {
+      if (e.target !== document.body || !queue.length) return;
+      if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
+      else if (shown && ['1', '2', '3', '4'].includes(e.key)) grade(L.GRADES[Number(e.key) - 1].q);
+    }
+    document.addEventListener('keydown', onKey);
+    M.cleanup.push(() => document.removeEventListener('keydown', onKey));
+
+    paint();
+    return root;
+  }
+
+  // ---------- Quiz ----------
+  function quiz(deckId) {
+    const root = h('div', { class: 'stack' });
+    let sel = deckId && deckOf(deckId) ? deckId : 'all', n = 10;
+
+    function history() {
+      const rows = S.state.quizzes.slice(-5).reverse();
+      if (!rows.length) return null;
+      return h('section', { class: 'stack tight' }, h('h2', null, 'Derniers quiz'),
+        h('div', { class: 'list' }, rows.map((q) => h('div', { class: 'listitem' },
+          h('span', { class: 'grow' }, h('strong', null, q.deckId ? deckName(q.deckId) : 'Tous mes paquets'), h('span', { class: 'sub' }, shortDate(q.day))),
+          h('strong', { class: 'num' }, q.score + ' / ' + q.total)))));
+    }
+
+    function setup() {
+      const deckSel = h('select', { id: 'quiz-deck', 'aria-label': 'Paquet', onchange: (e) => { sel = e.target.value; } },
+        h('option', { value: 'all' }, 'Tous mes paquets'), S.state.decks.map((d) => h('option', { value: d.id }, d.name)));
+      deckSel.value = sel;
+      const nSel = h('select', { id: 'quiz-n', 'aria-label': 'Nombre de questions', onchange: (e) => { n = Number(e.target.value); } },
+        [5, 10, 15, 20].map((v) => h('option', { value: v }, v + ' questions')));
+      nSel.value = String(n);
+      root.replaceChildren(
+        h('h1', null, 'Quiz'),
+        h('p', { class: 'muted' }, 'Des questions à choix multiples fabriquées avec tes fiches. Il faut au moins 4 réponses différentes dans le paquet.'),
+        h('div', { class: 'card stack tight' }, field('Paquet', deckSel), field('Nombre de questions', nSel), h('button', { class: 'btn primary', type: 'button', onclick: start }, 'Commencer le quiz')),
+        history());
+    }
+
+    function start() {
+      const cs = sel === 'all' ? S.state.cards : cardsOf(sel);
+      if (!L.canQuiz(cs)) { toast('Il faut au moins 4 réponses différentes pour faire un quiz.'); return; }
+      play(L.makeQuiz(cs, Math.min(n, cs.length)));
+    }
+
+    function play(qs) {
+      let i = 0, score = 0;
+      const missed = [];
+
+      function end() {
+        S.put('quizzes', { ts: Date.now(), day: today(), deckId: sel === 'all' ? null : sel, score, total: qs.length });
+        root.replaceChildren(
+          h('section', { class: 'card hero' },
+            h('p', { class: 'eyebrow' }, 'Quiz terminé'),
+            h('h1', null, score + ' / ' + qs.length),
+            h('p', { class: 'muted' }, Math.round((100 * score) / qs.length) + ' % de bonnes réponses.'),
+            h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', onclick: start }, 'Rejouer'), h('button', { class: 'btn', type: 'button', onclick: setup }, 'Changer de paquet'))),
+          missed.length
+            ? h('section', { class: 'stack tight' }, h('h2', null, 'À retravailler'),
+              h('div', { class: 'list' }, missed.map((q) => h('div', { class: 'listitem' }, h('div', { class: 'grow' }, h('strong', null, q.question), h('span', { class: 'sub' }, q.options[q.answer]))))))
+            : h('p', { class: 'muted' }, 'Aucune erreur sur ce quiz.'));
+      }
+
+      function ask() {
+        const q = qs[i];
+        let answered = false;
+        const feedback = h('div', { class: 'feedback', role: 'status' });
+        const next = h('button', { class: 'btn primary', type: 'button', hidden: true, onclick: () => { i++; if (i < qs.length) ask(); else end(); } },
+          i + 1 < qs.length ? 'Question suivante' : 'Voir le score');
+        const opts = q.options.map((o, k) => h('button', { type: 'button', class: 'option', onclick: () => choose(k) }, h('span', { class: 'mark' }), h('span', null, o)));
+
+        function choose(k) {
+          if (answered) return;
+          answered = true;
+          const right = k === q.answer;
+          if (right) score++; else missed.push(q);
+          opts.forEach((b, j) => {
+            b.disabled = true;
+            if (j === q.answer) { b.classList.add('correct'); b.querySelector('.mark').append(icon('check', 16)); }
+            else if (j === k) { b.classList.add('wrong'); b.querySelector('.mark').append(icon('cross', 16)); }
+          });
+          feedback.textContent = right ? 'Bonne réponse.' : 'Mauvaise réponse. La bonne réponse : ' + q.options[q.answer];
+          feedback.className = 'feedback ' + (right ? 'good' : 'bad');
+          next.hidden = false;
+          next.focus();
+        }
+
+        root.replaceChildren(
+          h('div', { class: 'row between muted' }, h('span', null, 'Question ' + (i + 1) + ' / ' + qs.length), h('span', null, score + ' ' + plural(score, 'point', 'points'))),
+          meter(i, qs.length, 'Avancement du quiz'),
+          h('div', { class: 'card' }, h('p', { class: 'qtext' }, q.question)),
+          h('div', { class: 'stack tight' }, opts), feedback, next);
+      }
+      ask();
+    }
+
+    setup();
+    return root;
+  }
+
+  M.views = Object.assign(M.views || {}, { home, decks, deck, review, quiz });
+})(window.M = window.M || {});
+
+/* Mindora : écrans Cours (résumé), Progrès et Réglages. */
+(function (M) {
+  'use strict';
+  const { h, svg, icon, toast, confirmButton, plural, shortDate, pill, field, emptyState, tile, download, copyText, readFile } = M.ui;
+  const L = M.logic, S = M.store;
+
+  const today = () => L.dayStr();
+  const link = (href, cls, ...kids) => h('a', { href, class: cls }, ...kids);
+  const deckName = (id) => { const d = S.state.decks.find((x) => x.id === id); return d ? d.name : 'Paquet supprimé'; };
+  const fiches = (n) => n + ' ' + plural(n, 'fiche', 'fiches');
+
+  // ---------- Liste des cours ----------
+  function notes() {
+    const input = h('input', { id: 'note-title', type: 'text', maxlength: 80, placeholder: 'Titre du cours, par exemple : Chapitre 2, la photosynthèse', 'aria-label': 'Titre du nouveau cours', autocomplete: 'off', required: true });
+    const form = h('form', {
+      class: 'row-form',
+      onsubmit: (e) => {
+        e.preventDefault();
+        const title = input.value.trim();
+        if (!title) return;
+        const n = S.put('notes', { title, text: '', updatedAt: Date.now() });
+        location.hash = '#cours-' + n.id;
+      },
+    }, input, h('button', { class: 'btn primary', type: 'submit' }, 'Créer'));
+    const list = S.state.notes.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+    return h('div', { class: 'stack' },
+      h('h1', null, 'Mes cours'),
+      h('p', { class: 'muted' }, 'Colle ou importe un texte de cours (fichier .txt ou .md). Mindora en tire un résumé et les mots importants.'),
+      form,
+      list.length
+        ? h('div', { class: 'list' }, list.map((n) => h('a', { class: 'listitem', href: '#cours-' + n.id },
+          h('span', { class: 'grow' }, h('strong', null, n.title), n.sample ? ' ' : null, n.sample ? pill('Exemple') : null,
+            h('span', { class: 'sub' }, L.wordCount(n.text) + ' mots · ' + shortDate(L.dayStr(new Date(n.updatedAt))))),
+          icon('chev', 18))))
+        : emptyState('Aucun cours', 'Crée un cours avec le champ ci-dessus.'));
+  }
+
+  // ---------- Un cours : texte, import, résumé ----------
+  function note(id) {
+    const n0 = S.state.notes.find((x) => x.id === id);
+    if (!n0) return emptyState('Introuvable', 'Ce cours n’existe plus.', link('#cours', 'btn primary', 'Voir mes cours'));
+
+    const title = h('input', { id: 'note-name', type: 'text', maxlength: 80, value: n0.title, 'aria-label': 'Titre du cours' });
+    const text = h('textarea', { id: 'note-text', rows: 14, placeholder: 'Colle ici ton cours…', 'aria-label': 'Texte du cours' });
+    text.value = n0.text;
+    const info = h('p', { class: 'muted' });
+    const saved = h('span', { class: 'muted', role: 'status' });
+    let timer = 0;
+
+    function count() {
+      const w = L.wordCount(text.value);
+      info.textContent = w + ' ' + plural(w, 'mot', 'mots') + (w ? ' · lecture ≈ ' + Math.max(1, Math.round(w / 200)) + ' min' : '');
+    }
+    function save() {
+      clearTimeout(timer); timer = 0;
+      const cur = S.state.notes.find((x) => x.id === id);
+      if (!cur) return;
+      S.put('notes', { ...cur, title: title.value.trim() || 'Sans titre', text: text.value, updatedAt: Date.now() });
+      saved.textContent = 'Enregistré';
+    }
+    function later() { saved.textContent = ''; clearTimeout(timer); timer = setTimeout(save, 600); count(); }
+    text.addEventListener('input', later);
+    title.addEventListener('input', later);
+    M.cleanup.push(() => { if (timer) save(); });   // on n'oublie pas la dernière frappe en quittant l'écran
+
+    const file = h('input', {
+      id: 'note-file', type: 'file', accept: '.txt,.md,text/plain,text/markdown', class: 'sr-only',
+      onchange: async (e) => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        if (f.size > 2e6) { toast('Fichier trop gros (2 Mo au maximum).'); return; }
+        try {
+          const t = await readFile(f);
+          text.value = text.value.trim() ? text.value.replace(/\s+$/, '') + '\n\n' + t : t;
+          save(); count();
+          toast('Fichier importé');
+        } catch (err) { toast('Impossible de lire ce fichier.'); }
+      },
+    });
+
+    const rangeLabel = h('span', { class: 'label' }, 'Phrases à garder : 3');
+    const range = h('input', { id: 'sum-count', type: 'range', min: 1, max: 10, value: 3, 'aria-label': 'Nombre de phrases du résumé' });
+    range.addEventListener('input', () => { rangeLabel.textContent = 'Phrases à garder : ' + range.value; });
+    const out = h('div', { class: 'stack tight', 'aria-live': 'polite' });
+
+    function summarize() {
+      const r = L.summarize(text.value, Number(range.value));
+      if (!r.summary.length) {
+        out.replaceChildren(h('p', { class: 'muted' }, 'Le texte est trop court pour être résumé. Colle au moins quelques phrases.'));
+        return;
+      }
+      out.replaceChildren(
+        h('h3', null, 'Résumé'),
+        h('ol', { class: 'sumlist' }, r.summary.map((s) => h('li', null, s))),
+        h('h3', null, 'Mots importants'),
+        h('div', { class: 'chips' }, r.keywords.map((k) => h('span', { class: 'chip' }, k.word, h('small', null, ' ×' + k.count)))),
+        h('div', { class: 'row' }, h('button', {
+          class: 'btn', type: 'button',
+          onclick: async () => toast((await copyText(r.summary.join('\n'))) ? 'Résumé copié' : 'Copie impossible : sélectionne le texte à la main.'),
+        }, 'Copier le résumé')),
+        h('p', { class: 'hint' }, 'Résumé automatique : Mindora garde les phrases qui contiennent le plus de mots importants. Ce n’est pas de l’intelligence artificielle : relis-le toujours avec ton cours.'));
+    }
+
+    count();
+    return h('div', { class: 'stack' },
+      link('#cours', 'backlink', icon('back', 18), 'Cours'),
+      h('div', { class: 'stack tight' },
+        field('Titre', title), field('Texte du cours', text), info,
+        h('div', { class: 'row between wrap' }, h('div', { class: 'row' }, file, h('label', { class: 'btn', for: 'note-file' }, 'Importer un fichier texte')), saved)),
+      h('section', { class: 'card stack tight' },
+        h('h2', null, 'Résumer ce cours'),
+        h('label', { class: 'field', for: 'sum-count' }, rangeLabel, range),
+        h('button', { class: 'btn primary', type: 'button', onclick: summarize }, 'Résumer'),
+        out),
+      confirmButton('Supprimer ce cours', 'Confirmer la suppression', () => {
+        clearTimeout(timer); timer = 0;
+        S.remove('notes', id);
+        toast('Cours supprimé');
+        location.hash = '#cours';
+      }, 'ghost'));
+  }
+
+  // ---------- Progression ----------
+  function chart(days, byDay, goal, t) {
+    const W = 340, H = 160, left = 30, right = 6, top = 18, bottom = 28;
+    const base = H - bottom, plotH = base - top, slot = (W - left - right) / days.length, bw = Math.min(14, slot * 0.62);
+    const counts = days.map((d) => byDay.get(d) || 0);
+    const ymax = L.niceMax(Math.max(1, ...counts));
+    const y = (v) => top + plotH * (1 - v / ymax);
+    const label = 'Révisions par jour sur les 14 derniers jours : ' + days.map((d, i) => shortDate(d) + ' ' + counts[i]).join(', ');
+    const parts = [];
+    [0, ymax / 2, ymax].forEach((v) => {
+      parts.push(svg('line', { class: 'grid', x1: left, x2: W - right, y1: y(v), y2: y(v) }));
+      parts.push(svg('text', { class: 'tick', x: left - 5, y: y(v) + 3, 'text-anchor': 'end' }, String(Math.round(v * 10) / 10)));
+    });
+    if (goal <= ymax) {
+      parts.push(svg('line', { class: 'goal', x1: left, x2: W - right, y1: y(goal), y2: y(goal) }));
+    }
+    days.forEach((d, i) => {
+      const cx = left + slot * i + slot / 2, v = counts[i], isToday = d === t;
+      if (v > 0) {
+        parts.push(svg('rect', { class: 'bar' + (isToday ? ' today' : ''), x: cx - bw / 2, y: y(v), width: bw, height: base - y(v), rx: 2 }));
+        parts.push(svg('text', { class: 'val', x: cx, y: y(v) - 3, 'text-anchor': 'middle' }, String(v)));
+      }
+      parts.push(svg('text', { class: 'tick' + (isToday ? ' now' : ''), x: cx, y: H - 10, 'text-anchor': 'middle' }, String(L.parseDay(d).getDate())));
+    });
+    return svg('svg', { class: 'chart', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label }, parts);
+  }
+
+  function maturityBar(m, total) {
+    if (!total) return h('p', { class: 'muted' }, 'Pas encore de fiches.');
+    const parts = [['nouvelles', 'Nouvelles', m.nouvelles], ['apprentissage', 'En apprentissage', m.apprentissage], ['acquises', 'Acquises (21 jours et plus)', m.acquises]];
+    const bar = h('div', { class: 'stackbar', role: 'img', 'aria-label': parts.map(([, l, v]) => l + ' : ' + v).join(', ') },
+      parts.map(([k, , v]) => { if (!v) return null; const s = h('span', { class: 'seg ' + k }); s.style.flexGrow = String(v); return s; }));
+    const legend = h('ul', { class: 'legend' }, parts.map(([k, l, v]) => h('li', null, h('span', { class: 'dot ' + k }), l + ' : ' + v)));
+    return h('div', { class: 'stack tight' }, bar, legend);
+  }
+
+  function progress() {
+    const t = today(), p = S.prefs(), R = S.state.reviews, cards = S.state.cards;
+    const byDay = L.countBy(R, 'day');
+    const week = R.filter((r) => r.day >= L.addDays(t, -6));
+    const rate = week.length ? Math.round((100 * week.filter((r) => r.q >= 3).length) / week.length) : null;
+    const m = L.maturity(cards);
+    const streak = L.streak(new Set(R.map((r) => r.day)), t);
+
+    const perDeck = S.state.decks.length
+      ? h('section', { class: 'stack tight' }, h('h2', null, 'Par paquet'),
+        h('div', { class: 'list' }, S.state.decks.map((d) => {
+          const cs = S.state.cards.filter((c) => c.deckId === d.id), dm = L.maturity(cs);
+          const pct = cs.length ? Math.round((100 * dm.acquises) / cs.length) : 0;
+          return h('a', { class: 'listitem', href: '#paquet-' + d.id },
+            h('span', { class: 'grow' }, h('strong', null, d.name), h('span', { class: 'sub' }, fiches(cs.length) + ' · ' + dm.acquises + ' ' + plural(dm.acquises, 'acquise', 'acquises') + ' (' + pct + ' %)')),
+            icon('chev', 18));
+        })))
+      : null;
+
+    const quizzes = S.state.quizzes.slice(-6).reverse();
+    const perQuiz = quizzes.length
+      ? h('section', { class: 'stack tight' }, h('h2', null, 'Derniers quiz'),
+        h('div', { class: 'list' }, quizzes.map((q) => h('div', { class: 'listitem' },
+          h('span', { class: 'grow' }, h('strong', null, q.deckId ? deckName(q.deckId) : 'Tous mes paquets'), h('span', { class: 'sub' }, shortDate(q.day))),
+          h('strong', { class: 'num' }, q.score + ' / ' + q.total)))))
+      : null;
+
+    return h('div', { class: 'stack' },
+      h('h1', null, 'Ma progression'),
+      h('div', { class: 'tiles' },
+        tile('Aujourd’hui', (byDay.get(t) || 0) + ' / ' + p.goal),
+        tile('Série', streak + ' ' + plural(streak, 'jour', 'jours')),
+        tile('Réussite sur 7 jours', rate == null ? '–' : rate + ' %'),
+        tile('Fiches acquises', m.acquises + ' / ' + cards.length)),
+      h('section', { class: 'card stack tight' }, h('h2', null, 'Révisions des 14 derniers jours'), chart(L.lastDays(14, t), byDay, p.goal, t),
+        h('p', { class: 'hint' }, 'La ligne pointillée marque ton objectif quotidien quand il rentre dans le graphique.')),
+      h('section', { class: 'card stack tight' }, h('h2', null, 'Où en sont tes fiches'), maturityBar(m, cards.length)),
+      perDeck, perQuiz);
+  }
+
+  // ---------- Réglages ----------
+  function settings() {
+    const p = S.prefs();
+    const goal = h('input', { id: 'pref-goal', type: 'number', min: 1, max: 500, inputmode: 'numeric', value: p.goal });
+    const newN = h('input', { id: 'pref-new', type: 'number', min: 0, max: 200, inputmode: 'numeric', value: p.newPerDay });
+    const theme = h('select', { id: 'pref-theme' }, [['auto', 'Automatique (comme le téléphone)'], ['light', 'Clair'], ['dark', 'Sombre']].map(([v, l]) => h('option', { value: v }, l)));
+    theme.value = p.theme;
+    const saveBtn = h('button', {
+      class: 'btn primary', type: 'button',
+      onclick: () => {
+        const q = S.savePrefs({ goal: goal.value, newPerDay: newN.value, theme: theme.value });
+        goal.value = q.goal; newN.value = q.newPerDay;
+        M.applyTheme();
+        toast('Réglages enregistrés');
+      },
+    }, 'Enregistrer les réglages');
+
+    const area = h('textarea', { id: 'backup-text', rows: 5, placeholder: 'Colle ici le texte d’une sauvegarde Mindora pour la restaurer', 'aria-label': 'Texte de sauvegarde' });
+    const fileIn = h('input', {
+      id: 'backup-file', type: 'file', accept: '.json,application/json', class: 'sr-only',
+      onchange: async (e) => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        if (f.size > 20e6) { toast('Fichier trop gros.'); return; }
+        try { area.value = await readFile(f); toast('Fichier lu. Appuie sur « Restaurer » pour l’appliquer.'); } catch (err) { toast('Impossible de lire ce fichier.'); }
+      },
+    });
+    const exportBtn = h('button', {
+      class: 'btn primary', type: 'button',
+      onclick: () => {
+        download('mindora-sauvegarde-' + today() + '.json', JSON.stringify(S.exportData(), null, 1), 'application/json');
+        toast('Sauvegarde exportée. Si le téléchargement est bloqué, utilise « Copier le texte ».');
+      },
+    }, 'Exporter un fichier');
+    const copyBtn = h('button', {
+      class: 'btn', type: 'button',
+      onclick: async () => {
+        const json = JSON.stringify(S.exportData());
+        if (await copyText(json)) toast('Sauvegarde copiée : colle-la dans une note ou un message à toi-même.');
+        else { area.value = json; area.select(); toast('Copie impossible : sélectionne le texte affiché et copie-le.'); }
+      },
+    }, 'Copier le texte');
+    const restoreBtn = confirmButton('Restaurer cette sauvegarde', 'Confirmer : remplace tout', () => {
+      try { S.importData(JSON.parse(area.value)); area.value = ''; toast('Sauvegarde restaurée.'); M.render(); }
+      catch (e) { toast(e instanceof SyntaxError ? 'Ce texte n’est pas lisible : il est incomplet ou modifié.' : e.message); }
+    }, 'ghost');
+
+    const active = S.mode() === 'indexeddb';
+    return h('div', { class: 'stack' },
+      link('#accueil', 'backlink', icon('back', 18), 'Accueil'),
+      h('h1', null, 'Réglages'),
+      h('section', { class: 'card stack tight' }, h('h2', null, 'Étude'),
+        field('Objectif du jour (fiches revues)', goal), field('Nouvelles fiches par jour', newN, 'Les fiches jamais vues arrivent au compte-gouttes pour ne pas t’assommer.'),
+        field('Thème', theme), saveBtn),
+      h('section', { class: 'card stack tight' }, h('h2', null, 'Sauvegarde'),
+        h('p', { class: active ? 'status ok' : 'status warn' }, active ? 'Sauvegarde automatique active dans ce navigateur.' : 'Sauvegarde automatique indisponible : exporte tes données régulièrement.'),
+        h('p', { class: 'muted' }, 'Tes données restent sur cet appareil. Exporte-les pour les garder en sécurité ou les passer sur un autre appareil.'),
+        h('div', { class: 'row' }, exportBtn, copyBtn),
+        area,
+        h('div', { class: 'row' }, fileIn, h('label', { class: 'btn', for: 'backup-file' }, 'Choisir un fichier'), restoreBtn)),
+      h('section', { class: 'card stack tight' }, h('h2', null, 'Données'),
+        h('div', { class: 'row' },
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => { M.sample.add(); toast('Exemples ajoutés'); } }, 'Ajouter les exemples'),
+          confirmButton('Tout effacer', 'Confirmer : tout effacer', () => { S.clearAll(); toast('Toutes les données ont été effacées.'); M.render(); }, 'ghost'))),
+      h('details', { class: 'card' }, h('summary', null, 'À propos de Mindora'),
+        h('div', { class: 'stack tight pad-top' },
+          h('p', null, 'Mindora local, version 1.0. Fonctionne sans compte et sans connexion une fois la page chargée.'),
+          h('p', null, 'Les révisions utilisent l’algorithme SM-2 : une fiche réussie revient après 1 jour, puis 6 jours, puis l’intervalle est multiplié par un coefficient propre à la fiche. Une fiche ratée revient demain.'),
+          h('p', null, 'Cette version ne contient ni assistant IA, ni lecture de PDF ou d’images, ni import YouTube. Rien de cela n’est simulé.'))));
+  }
+
+  M.views = Object.assign(M.views || {}, { notes, note, progress, settings });
+})(window.M = window.M || {});
+
+/* Mindora : démarrage et navigation.
+   Chaque écran a une adresse (#accueil, #paquet-xxx, #cours, #progres…) : le bouton « retour » du téléphone fonctionne. */
+(function (M) {
+  'use strict';
+  const { h, icon } = M.ui;
+  const S = M.store;
+  M.cleanup = [];   // fonctions à lancer quand on quitte un écran
+
+  const TABS = [['accueil', 'Accueil', 'home'], ['paquets', 'Paquets', 'layers'], ['cours', 'Cours', 'book'], ['quiz', 'Quiz', 'quiz'], ['progres', 'Progrès', 'chart']];
+  const TAB_OF = { accueil: 'accueil', reviser: 'accueil', paquets: 'paquets', paquet: 'paquets', cours: 'cours', quiz: 'quiz', progres: 'progres' };
+  const ROUTES = {
+    accueil: () => M.views.home(),
+    reviser: (a) => M.views.review(a),
+    paquets: () => M.views.decks(),
+    paquet: (a) => M.views.deck(a),
+    cours: (a) => (a ? M.views.note(a) : M.views.notes()),
+    quiz: (a) => M.views.quiz(a),
+    progres: () => M.views.progress(),
+    reglages: () => M.views.settings(),
+  };
+
+  // Thème : « automatique » suit le téléphone ; clair/sombre forcent l'un des deux.
+  let themeSetHere = false;
+  M.applyTheme = function () {
+    const t = S.prefs().theme, root = document.documentElement;
+    if (t === 'light' || t === 'dark') { root.setAttribute('data-theme', t); themeSetHere = true; }
+    else if (themeSetHere) { root.removeAttribute('data-theme'); themeSetHere = false; }
+  };
+
+  function parseHash() {
+    let raw = '';
+    try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = ''; }
+    const i = raw.indexOf('-');
+    return i < 0 ? { name: raw || 'accueil', arg: '' } : { name: raw.slice(0, i), arg: raw.slice(i + 1) };
+  }
+
+  M.render = function () {
+    for (const f of M.cleanup.splice(0)) { try { f(); } catch (e) { console.error(e); } }
+    const { name, arg } = parseHash();
+    const view = document.getElementById('view');
+    let node;
+    try {
+      node = (ROUTES[name] || ROUTES.accueil)(arg);
+    } catch (e) {
+      console.error(e);
+      node = M.ui.emptyState('Oups, une erreur est survenue', 'Retourne à l’accueil et réessaie. Tes données ne sont pas perdues.', h('a', { class: 'btn primary', href: '#accueil' }, 'Retour à l’accueil'));
+    }
+    view.replaceChildren(node);
+    for (const a of document.querySelectorAll('#tabbar a')) {
+      const on = a.dataset.tab === TAB_OF[name];
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    }
+    window.scrollTo(0, 0);
+    view.focus({ preventScroll: true });
+  };
+
+  function showBanner(msg) {
+    const b = document.getElementById('banner');
+    b.textContent = msg;
+    b.hidden = false;
+  }
+
+  async function boot() {
+    S.loadPrefs();
+    M.applyTheme();
+    document.getElementById('tabbar').replaceChildren(...TABS.map(([key, label, ic]) =>
+      h('a', { href: '#' + key, 'data-tab': key, class: 'tab' }, icon(ic, 22), h('span', null, label))));
+    document.getElementById('settings-link').append(icon('sliders', 22));
+    S.onProblem(showBanner);
+    await S.init();
+    M.sample.seedOnce();
+    window.addEventListener('hashchange', M.render);
+    M.render();
+  }
+  boot();
+})(window.M = window.M || {});
+
+</script>
+</body>
+</html>
